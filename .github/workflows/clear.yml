@@ -19,6 +19,4 @@ jobs:
           ids=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/check-runs?check_name=Checks%20passed&filter=all" --jq '.check_runs[] | select(.app.slug == "github-actions" and .conclusion != "success") | .id')
           echo "ids=$ids"
           [ -n "$ids" ] || { echo "::error title=No hold::none"; exit 1; }
-          for id in $ids; do
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" -f conclusion=success -f "output[title]=Passed after ci-ok" -f "output[summary]=test"
-          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" -f name='Checks passed' -f head_sha=$HEAD -f status=completed -f conclusion=success -f "output[title]=Passed after ci-ok" -f "output[summary]=test" --jq '.id'
