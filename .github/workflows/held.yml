@@ -1,0 +1,8 @@
+name: Checks
+on: [push]
+jobs:
+  passed:
+    name: Checks passed
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo held && exit 1

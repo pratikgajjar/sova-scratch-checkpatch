@@ -1,0 +1,24 @@
+name: Clear
+on:
+  workflow_dispatch:
+    inputs:
+      head: {required: true}
+permissions:
+  contents: read
+jobs:
+  passed:
+    name: Clear the hold
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ inputs.head }}
+        run: |
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/check-runs?check_name=Checks%20passed&filter=all" --jq '.check_runs[] | select(.app.slug == "github-actions" and .conclusion != "success") | .id')
+          echo "ids=$ids"
+          [ -n "$ids" ] || { echo "::error title=No hold::none"; exit 1; }
+          for id in $ids; do
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/check-runs/$id" -f conclusion=success -f "output[title]=Passed after ci-ok" -f "output[summary]=test"
+          done
